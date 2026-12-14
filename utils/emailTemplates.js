@@ -1,26 +1,42 @@
+const formatAppointmentDate = (dateValue) => {
+    const parsedDate = new Date(dateValue);
+    if (Number.isNaN(parsedDate.getTime())) {
+        return dateValue;
+    }
+    return parsedDate.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'Africa/Addis_Ababa',
+    });
+};
+
 const bookingConfirmationTemplate = (booking, serviceInfo, bookingEndTime, addOns = []) => {
+    const formattedDate = formatAppointmentDate(booking.appointmentDate);
+
     return `
     <p><strong>Dear ${booking.clientDetails.firstName} ${booking.clientDetails.lastName},</strong></p>
-    <p>Thank you for choosing Swift Addis Mobile Car Detailing! We’ve received your booking request.</p>
+    <p>Thank you for choosing Swift Addis Car Detailing! We’ve received your booking request.</p>
 
     <h2>Appointment Details</h2>
     <ul>
-        <li><strong>Date:</strong> ${booking.appointmentDate}</li>
+        <li><strong>Date:</strong> ${formattedDate}</li>
         <li><strong>Time:</strong> ${booking.serviceStartingTime} - ${bookingEndTime}</li>
         <li><strong>Service Package:</strong> ${serviceInfo.map(service => service.name.en).join(', ')}</li>
         ${addOns.length > 0
             ? `<li><strong>Add-On Service:</strong> ${addOns.map(addOn => addOn.optionName.en).join(', ')}</li>`
             : ''
         }
+        <li><strong>Location:</strong> Swift Addis Car Detailing Studio</li>
     </ul>
 
-    <p>Thank you for choosing Swift Addis Detailing! Your booking will be confirmed after we contact you to finalize the details. If you have any questions or need to update your booking, feel free to reach out to us at the phone numbers listed below.</p>
+    <p>Thank you for choosing Swift Addis Car Detailing! Your booking will be confirmed after we contact you to finalize the details. If you have any questions or need to update your booking, feel free to reach out to us at the phone numbers listed below.</p>
 
-    <p><strong>Important Note:</strong> Please ensure that you provide a private area or space where car washing/detailing is legally permitted, as Swift Addis does not perform washes in public spaces.</p>
-    <p>We appreciate your trust in us for your car care needs and will be in touch shortly to confirm your appointment!</p>
+    <p>We appreciate your trust in us for your car care needs and look forward to welcoming you to our detailing studio once your appointment is confirmed!</p>
 
     <p>Best regards,</p>
-    <p><strong>Swift Addis Mobile Car Detailing Team</strong></p>
+    <p><strong>Swift Addis Car Detailing Team</strong></p>
     <p>📞 <em>0987268123</em></p>
     <p>📞 <em>0995090852</em></p>
     <p>📧 <em>info@swiftaddisdetailing.com</em></p>
@@ -64,39 +80,53 @@ const staffNotificationTemplate = (booking, staff, serviceInfo, bookingEndTime, 
 };
 
 const bookingApprovalTemplate = (booking, serviceInfo, bookingEndTime, addOns = []) => {
+    const resolvedEndTime = typeof bookingEndTime === 'string' && bookingEndTime
+        ? bookingEndTime
+        : booking.bookingEndTime;
+    const resolvedAddOns = Array.isArray(bookingEndTime) ? bookingEndTime : addOns;
+    const formattedDate = formatAppointmentDate(booking.appointmentDate);
+    const timeRange = resolvedEndTime
+        ? `${booking.serviceStartingTime} – ${resolvedEndTime}`
+        : booking.serviceStartingTime;
 
     return `
     <p><strong>Dear ${booking.clientDetails.firstName} ${booking.clientDetails.lastName},</strong></p>
-    <p>Thank you for choosing Swift Addis Mobile Car Detailing! We are happy to confirm your appointment.</p>
-    
-    <p>Appointment Details Details:</p>
+    <p>Thank you for choosing Swift Addis Car Detailing! We are pleased to confirm your appointment and look forward to welcoming you to our detailing studio.</p>
+
+    <h3>Appointment Details</h3>
     <ul>
-            <li><strong>Date:</strong> ${booking.appointmentDate}</li>
-            <li><strong>Time:</strong> ${booking.serviceStartingTime} - ${booking.bookingEndTime}</li>
-            <li><strong>Services:</strong> ${serviceInfo.map(service => service.name.en).join(', ')}</li>
-            
-             ${addOns.length > 0
-            ? `<li><strong>Add-On Services:</strong> 
+        <li><strong>Date:</strong> ${formattedDate}</li>
+        <li><strong>Time:</strong> ${timeRange}</li>
+        <li><strong>Service Package:</strong> ${serviceInfo.map(service => service.name.en).join(', ')}</li>
+        ${resolvedAddOns.length > 0
+            ? `<li><strong>Add-On Services:</strong>
                         <ul>
-                            ${addOns.map(addOn => `
+                            ${resolvedAddOns.map(addOn => `
                                 <li><strong>${addOn.optionName.en}:</strong> ${addOn.description.en || 'No description provided'}</li>
                             `).join('')}
                         </ul>
                        </li>`
             : ''
         }
+        <li><strong>Location:</strong> Swift Addis Car Detailing Studio</li>
     </ul>
-    <p>Our team will arrive at the scheduled time and location to provide your selected service. If you have any special instructions or need to make adjustments, please let us know at least 24 hours in advance by calling us at one of the phone numbers specified below.</p>
-    
-    <p><strong>We look forward to giving your car the care it deserves!</strong></p>
 
-    <p>Best regards,</p>
-    <p><strong>Swift Addis Mobile Car Detailing Team</strong></p>
-    <p>📞 <em>0987268123</em></p>
-    <p>📞 <em>0995090852</em></p>
-    <p>📧 <em>info@swiftaddisdetailing.com</em></p>
+    <h3>Studio Location &amp; Arrival</h3>
+    <p>Please bring your vehicle to our detailing studio at your scheduled appointment time. Our professional team will be ready to provide your selected detailing service.</p>
+    <p>For our studio address and directions, please visit our official website:</p>
+    <p>🌐 <a href="https://swiftaddisdetailing.com" target="_blank">https://swiftaddisdetailing.com</a></p>
+
+    <h3>Important Information</h3>
+    <p>If you have any special instructions or need to reschedule or cancel your appointment, please notify us at least 24 hours in advance by contacting us at the phone number provided below.</p>
+    <p>Thank you for trusting Swift Addis Car Detailing. We look forward to giving your vehicle the exceptional care and attention it deserves!</p>
+    <p><strong>Your next detail is one click away.</strong></p>
+
+    <p>Best regards,<br>
+    <strong>Swift Addis Car Detailing Team</strong></p>
+    <p>📞 <a href="tel:+251987268123">+251 987 26 81 23</a><br>
+    🌐 <a href="https://swiftaddisdetailing.com" target="_blank">swiftaddisdetailing.com</a></p>
 `;
-}
+};
 
 const bookingCancellationTemplate = (booking, serviceInfo, bookingEndTime, addOns = []) => {
     return `

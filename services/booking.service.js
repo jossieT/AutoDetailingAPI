@@ -987,8 +987,8 @@ const approveBooking = async (bookingId) => {
     const clientEmailOptions = {
         from: process.env.EMAIL_USER,
         to: booking.clientDetails.email,
-        subject: 'Your Appointment is Confirmed with Swift Addis Mobile Car Detailing!',
-        html: bookingApprovalTemplate(booking, serviceInfo, addOnInfo),
+        subject: 'Your Appointment is Confirmed with Swift Addis Car Detailing!',
+        html: bookingApprovalTemplate(booking, serviceInfo, booking.bookingEndTime, addOnInfo),
     };
 
     try {
